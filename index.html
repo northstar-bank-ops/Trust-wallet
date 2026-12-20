@@ -1,270 +1,279 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0c1422">
-<title>Nova Wallet Demo</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web3 Crypto Wallet (Demo)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e11;
+      --card: #161a1e;
+      --border: #2b3139;
+      --primary: #3375bb;
+      --primary-hover: #285d96;
+      --text: #eaecef;
+      --muted: #848e9c;
+      --success: #0ecb81;
+      --warning: #f0b90b;
+    }
 
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#0c1422;color:#f5f7fb;font-family:Arial,sans-serif}
-.container{max-width:480px;margin:auto;padding:22px 18px 105px;min-height:100vh}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
-.logo{font-size:23px;font-weight:800}
-.logo span{color:#65a4ff}
-.profile{background:#1c2b42;padding:11px;border-radius:50%}
-.network{color:#9eabc0;font-size:13px;margin-bottom:22px}
-.network b{color:#48d6a0}
-.balance-card{background:linear-gradient(135deg,#276ce0,#2445a5);padding:24px;border-radius:22px;margin-bottom:24px}
-.balance-card p{color:#d4e3ff;font-size:14px}
-.balance{font-size:36px;font-weight:bold;margin:14px 0}
-.change{color:#65f0b9;font-size:13px}
-.demo{display:inline-block;background:#5b431a;color:#ffda8a;font-size:10px;padding:6px 9px;border-radius:12px;margin-top:14px}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:32px}
-.action{border:0;text-align:center;background:none;color:white;cursor:pointer}
-.action-icon{display:block;background:#1b2b43;border-radius:17px;padding:16px 5px;color:#76aaff;font-size:23px;margin-bottom:8px}
-.action small{font-size:12px}
-.heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px}
-.heading h2{font-size:21px}
-.link-btn{color:#75aaff;background:none;border:0;font-size:13px;cursor:pointer}
-.asset,.transaction,.setting-row{display:flex;align-items:center;background:#142136;padding:15px 13px;border-radius:15px;margin-bottom:11px}
-.coin{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;font-size:20px;font-weight:bold;margin-right:13px;flex:none}
-.bitcoin{background:#49351d;color:#ffb44c}
-.ethereum{background:#292f56;color:#b8c2ff}
-.usdt{background:#17463b;color:#5ce2b4}
-.asset-info,.transaction-info{flex:1}
-.asset-info b,.transaction-info b{font-size:14px}
-.asset-info small,.asset-value small,.transaction-info small{display:block;color:#91a0b5;font-size:11px;margin-top:5px}
-.asset-value{text-align:right}
-.asset-value b,.transaction-amount{font-size:14px}
-.positive{color:#4cdda4}
-.negative{color:#ff9d9d}
-.section{display:none}
-.section.active{display:block}
-.intro{color:#a7b4c7;font-size:13px;line-height:1.5;margin:-5px 0 20px}
-.empty-note{padding:22px;background:#142136;border-radius:15px;color:#9eabc0;font-size:13px;line-height:1.6}
-.setting-row{justify-content:space-between;color:#eaf0f8;font-size:14px}
-.setting-row span:last-child{color:#8fa1bb}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;justify-content:space-around;background:#101c2d;border-top:1px solid #28364b;padding:11px 4px max(19px,env(safe-area-inset-bottom));z-index:3}
-.nav-btn{flex:1;border:0;background:none;color:#94a3b8;font-size:11px;cursor:pointer;padding:5px 0}
-.nav-btn .nav-icon{display:block;font-size:21px;margin-bottom:5px}
-.nav-btn.active{color:#65a4ff}
-.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px;z-index:5}
-.modal.show{display:flex}
-.modal-box{background:#192a42;padding:25px;border-radius:20px;width:100%;max-width:350px;text-align:center}
-.modal-box h2{margin-bottom:12px}
-.modal-box p{color:#b2bfd1;font-size:14px;line-height:1.6}
-.close{margin-top:20px;width:100%;background:#438bfa;color:white;border:0;padding:13px;border-radius:12px;font-weight:bold}
-.notice{color:#91a0b5;font-size:11px;text-align:center;line-height:1.5;margin-top:25px}
-</style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #fff;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(51, 117, 187, 0.2);
+      color: #6ab0ff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #1e2329; }
+
+    textarea {
+      width: 100%;
+      background: #0b0e11;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 12px;
+      font-size: 14px;
+      resize: none;
+      margin-top: 12px;
+    }
+
+    .hidden { display: none; }
+
+    .balance-box {
+      text-align: center;
+      background: #0b0e11;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+
+    .balance-amount {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .address-box {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+      background: #1e2329;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .mnemonic-box {
+      background: rgba(240, 185, 11, 0.08);
+      border: 1px solid rgba(240, 185, 11, 0.35);
+      color: var(--warning);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 14px;
+      word-spacing: 4px;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--success);
+      text-align: center;
+      margin-top: 10px;
+      min-height: 16px;
+    }
+  </style>
 </head>
-
 <body>
-<div class="container">
 
-<header>
-<div class="logo">✦ Nova<span>Wallet</span></div>
-<div class="profile">👤</div>
-</header>
+  <div class="container">
+    <div class="header">
+      <div class="badge">Non-Custodial • Client-Side Only</div>
+      <h1>Web3 Wallet</h1>
+      <p>Keys stay inside your browser memory</p>
+    </div>
 
-<section id="home" class="section active">
+    <!-- Setup View -->
+    <div id="setup-view">
+      <button class="btn-primary" onclick="createNewWallet()">Create New Wallet</button>
+      <button class="btn-secondary" onclick="toggleImport()">Import Existing Phrase</button>
 
-<div class="network"><b>●</b> Ethereum Mainnet · Demo</div>
+      <div id="import-section" class="hidden">
+        <textarea id="import-phrase" rows="3" placeholder="Enter 12-word recovery phrase..."></textarea>
+        <button class="btn-primary" onclick="importWallet()">Access Wallet</button>
+      </div>
+    </div>
 
-<div class="balance-card">
-<p>Total Balance</p>
-<div class="balance">$4,250.00</div>
-<p class="change">↗ +2.45% this week</p>
-<span class="demo">DEMO PORTFOLIO</span>
-</div>
+    <!-- Dashboard View -->
+    <div id="dashboard-view" class="hidden">
+      <div class="balance-box">
+        <div style="font-size: 12px; color: var(--muted);">Ethereum Mainnet Balance</div>
+        <div class="balance-amount" id="eth-balance">0.0000 ETH</div>
+        <div class="address-box" id="wallet-address">0x...</div>
+      </div>
 
-<div class="actions">
-<button class="action" data-modal="Send">
-<span class="action-icon">↑</span><small>Send</small>
-</button>
-<button class="action" data-modal="Receive">
-<span class="action-icon">↓</span><small>Receive</small>
-</button>
-<button class="action" data-modal="Buy">
-<span class="action-icon">＋</span><small>Buy</small>
-</button>
-<button class="action" data-modal="Swap">
-<span class="action-icon">⇄</span><small>Swap</small>
-</button>
-</div>
+      <button class="btn-primary" onclick="refreshBalance()">Refresh Balance</button>
+      <button class="btn-secondary" onclick="copyAddress()">Copy Address</button>
 
-<div class="heading">
-<h2>My Assets</h2>
-<button class="link-btn" data-go="assets">See all</button>
-</div>
+      <div id="mnemonic-container" class="hidden">
+        <div style="font-size: 12px; color: var(--muted); margin-top: 16px;">
+          Your Recovery Phrase (Keep Secret &amp; Never Share):
+        </div>
+        <div class="mnemonic-box" id="mnemonic-display"></div>
+      </div>
 
-<div class="asset">
-<div class="coin bitcoin">₿</div>
-<div class="asset-info"><b>Bitcoin</b><small>BTC · 0.025 BTC</small></div>
-<div class="asset-value"><b>$1,250.00</b><small>Sample value</small></div>
-</div>
+      <button class="btn-secondary" style="margin-top: 18px; color: #f6465d;" onclick="logoutWallet()">Lock / Clear Session</button>
+    </div>
 
-<div class="asset">
-<div class="coin ethereum">◆</div>
-<div class="asset-info"><b>Ethereum</b><small>ETH · 1.25 ETH</small></div>
-<div class="asset-value"><b>$2,250.00</b><small>Sample value</small></div>
-</div>
+    <div class="status" id="status-msg"></div>
+  </div>
 
-<div class="asset">
-<div class="coin usdt">₮</div>
-<div class="asset-info"><b>USD Coin</b><small>USDC · 750 USDC</small></div>
-<div class="asset-value"><b>$750.00</b><small>Sample value</small></div>
-</div>
+  <script>
+    let currentWallet = null;
+    // Public read-only Ethereum RPC endpoint
+    const provider = new ethers.JsonRpcProvider("https://cloudflare-eth.com");
 
-<div class="heading" style="margin-top:29px">
-<h2>Recent Activity</h2>
-<button class="link-btn" data-go="activity">History</button>
-</div>
+    function showStatus(msg, isError = false) {
+      const el = document.getElementById("status-msg");
+      el.style.color = isError ? "#f6465d" : "#0ecb81";
+      el.textContent = msg;
+      setTimeout(() => { el.textContent = ""; }, 4000);
+    }
 
-<div class="transaction">
-<div class="transaction-info"><b>↓ Received Bitcoin</b><small>Today · Sample transaction</small></div>
-<b class="transaction-amount positive">+$120.00</b>
-</div>
+    function toggleImport() {
+      document.getElementById("import-section").classList.toggle("hidden");
+    }
 
-<div class="transaction">
-<div class="transaction-info"><b>↑ Sent Ethereum</b><small>Yesterday · Sample transaction</small></div>
-<b class="transaction-amount negative">−$45.00</b>
-</div>
+    function createNewWallet() {
+      const wallet = ethers.Wallet.createRandom();
+      currentWallet = wallet.connect(provider);
+      loadDashboard(wallet.address, wallet.mnemonic.phrase);
+      showStatus("New wallet generated locally.");
+    }
 
-</section>
+    function importWallet() {
+      const phrase = document.getElementById("import-phrase").value.trim();
+      if (!phrase) return showStatus("Please enter a recovery phrase.", true);
 
-<section id="assets" class="section">
-<div class="heading"><h2>Assets</h2><span class="demo">SAMPLE DATA</span></div>
-<p class="intro">Your demo portfolio holdings. These balances are illustrative and are not connected to a blockchain.</p>
+      try {
+        const wallet = ethers.Wallet.fromPhrase(phrase);
+        currentWallet = wallet.connect(provider);
+        loadDashboard(wallet.address, null);
+        showStatus("Wallet loaded locally.");
+      } catch (err) {
+        showStatus("Invalid recovery phrase.", true);
+      }
+    }
 
-<div class="asset">
-<div class="coin bitcoin">₿</div>
-<div class="asset-info"><b>Bitcoin</b><small>BTC · 0.025 BTC</small></div>
-<div class="asset-value"><b>$1,250.00</b><small>Sample value</small></div>
-</div>
+    function loadDashboard(address, mnemonic) {
+      document.getElementById("setup-view").classList.add("hidden");
+      document.getElementById("dashboard-view").classList.remove("hidden");
+      document.getElementById("wallet-address").textContent = address;
 
-<div class="asset">
-<div class="coin ethereum">◆</div>
-<div class="asset-info"><b>Ethereum</b><small>ETH · 1.25 ETH</small></div>
-<div class="asset-value"><b>$2,250.00</b><small>Sample value</small></div>
-</div>
+      if (mnemonic) {
+        document.getElementById("mnemonic-container").classList.remove("hidden");
+        document.getElementById("mnemonic-display").textContent = mnemonic;
+      } else {
+        document.getElementById("mnemonic-container").classList.add("hidden");
+      }
 
-<div class="asset">
-<div class="coin usdt">₮</div>
-<div class="asset-info"><b>USD Coin</b><small>USDC · 750 USDC</small></div>
-<div class="asset-value"><b>$750.00</b><small>Sample value</small></div>
-</div>
+      refreshBalance();
+    }
 
-<div class="empty-note">Asset prices and balances are fixed examples. Live market prices and real wallet connections are not enabled.</div>
-</section>
+    async function refreshBalance() {
+      if (!currentWallet) return;
+      try {
+        const balanceWei = await provider.getBalance(currentWallet.address);
+        const balanceEth = ethers.formatEther(balanceWei);
+        document.getElementById("eth-balance").textContent = parseFloat(balanceEth).toFixed(4) + " ETH";
+      } catch (err) {
+        showStatus("Could not fetch balance from RPC.", true);
+      }
+    }
 
-<section id="activity" class="section">
-<div class="heading"><h2>Activity</h2><span class="demo">DEMO HISTORY</span></div>
-<p class="intro">Example transactions shown to demonstrate the activity screen.</p>
+    function copyAddress() {
+      if (!currentWallet) return;
+      navigator.clipboard.writeText(currentWallet.address);
+      showStatus("Address copied to clipboard!");
+    }
 
-<div class="transaction">
-<div class="transaction-info"><b>↓ Received Bitcoin</b><small>Today · 10:42 AM · Example</small></div>
-<b class="transaction-amount positive">+$120.00</b>
-</div>
-
-<div class="transaction">
-<div class="transaction-info"><b>↑ Sent Ethereum</b><small>Yesterday · 4:18 PM · Example</small></div>
-<b class="transaction-amount negative">−$45.00</b>
-</div>
-
-<div class="empty-note">No real transactions are recorded by this demo.</div>
-</section>
-
-<section id="settings" class="section">
-<div class="heading"><h2>Settings</h2></div>
-<p class="intro">Manage display preferences for this demo interface.</p>
-
-<div class="setting-row"><span>Wallet name</span><span>Nova Wallet Demo</span></div>
-<div class="setting-row"><span>Network</span><span>Ethereum Mainnet (display only)</span></div>
-<div class="setting-row"><span>Currency</span><span>USD</span></div>
-<div class="setting-row"><span>App version</span><span>1.1 Demo</span></div>
-
-<button class="setting-row" style="width:100%;border:0;text-align:left;cursor:pointer" data-modal="Help & Support">
-<span>Help & Support</span><span>›</span>
-</button>
-
-<div class="empty-note">This independent demonstration is not affiliated with Trust Wallet. It does not store seed phrases, private keys or passwords.</div>
-</section>
-
-<p class="notice">Independent wallet interface demo. Sample balances and transactions only. No real funds or blockchain transactions.</p>
-</div>
-
-<nav class="bottom-nav" aria-label="Main navigation">
-<button class="nav-btn active" data-tab="home"><span class="nav-icon">⌂</span>Home</button>
-<button class="nav-btn" data-tab="assets"><span class="nav-icon">◈</span>Assets</button>
-<button class="nav-btn" data-tab="activity"><span class="nav-icon">↻</span>Activity</button>
-<button class="nav-btn" data-tab="settings"><span class="nav-icon">⚙</span>Settings</button>
-</nav>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-<div class="modal-box">
-<h2 id="modalTitle">Wallet</h2>
-<p id="modalText"></p>
-<button class="close" id="closeModal">Close</button>
-</div>
-</div>
-
-<script>
-function showTab(tabName){
-document.querySelectorAll('.section').forEach(section=>{
-section.classList.toggle('active',section.id===tabName);
-});
-document.querySelectorAll('.nav-btn').forEach(button=>{
-button.classList.toggle('active',button.dataset.tab===tabName);
-});
-window.scrollTo({top:0,behavior:'smooth'});
-}
-
-document.querySelectorAll('.nav-btn').forEach(button=>{
-button.addEventListener('click',()=>showTab(button.dataset.tab));
-});
-
-document.querySelectorAll('[data-go]').forEach(button=>{
-button.addEventListener('click',()=>showTab(button.dataset.go));
-});
-
-const modal=document.getElementById('modal');
-const modalTitle=document.getElementById('modalTitle');
-const modalText=document.getElementById('modalText');
-
-const messages={
-'Send':'Sending is disabled in this demo. No funds can be transferred.',
-'Receive':'This demo does not generate a real deposit address. Do not send cryptocurrency to sample addresses.',
-'Buy':'Purchases are disabled in this demo. No payment information is collected.',
-'Swap':'Swapping is disabled in this demo. No blockchain transaction will occur.',
-'Help & Support':'This is a demonstration interface. No live support service is connected.'
-};
-
-document.querySelectorAll('[data-modal]').forEach(button=>{
-button.addEventListener('click',()=>{
-const name=button.dataset.modal;
-modalTitle.textContent=name;
-modalText.textContent=messages[name]||'This is a demonstration screen.';
-modal.classList.add('show');
-});
-});
-
-function closeModal(){
-modal.classList.remove('show');
-}
-
-document.getElementById('closeModal').addEventListener('click',closeModal);
-
-modal.addEventListener('click',event=>{
-if(event.target===modal)closeModal();
-});
-
-document.addEventListener('keydown',event=>{
-if(event.key==='Escape')closeModal();
-});
-</script>
-
+    function logoutWallet() {
+      currentWallet = null;
+      document.getElementById("import-phrase").value = "";
+      document.getElementById("dashboard-view").classList.add("hidden");
+      document.getElementById("setup-view").classList.remove("hidden");
+      showStatus("Session cleared.");
+    }
+  </script>
 </body>
 </html>
